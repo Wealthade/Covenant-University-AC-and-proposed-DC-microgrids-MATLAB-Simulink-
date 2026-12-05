@@ -22,15 +22,14 @@ The project models the existing AC power network of Covenant University, then de
 
 1. [Motivation and problem statement](#1-motivation-and-problem-statement)
 2. [Aim, objectives and methodology](#2-aim-objectives-and-methodology)
-3. [Background and literature gap](#3-background-and-literature-gap)
-4. [Case study and input data](#4-case-study-and-input-data)
-5. [Step 1 – Modelling the existing AC microgrid](#5-step-1--modelling-the-existing-ac-microgrid)
-6. [Step 2 – Designing the proposed DC microgrid](#6-step-2--designing-the-proposed-dc-microgrid)
-   - [6.1 Architecture](#61-architecture) · [6.2 Component selection](#62-component-selection) · [6.3 Sizing](#63-sizing-the-system) · [6.4 Simulink model](#64-simulink-model-of-the-dc-microgrid-chapel-zone)
-   - [6.5 **Control strategies (primary / secondary / supervisory)**](#65-control-strategies)
-7. [Results and discussion](#7-results-and-discussion)
-8. [Conclusions, limitations and future work](#9-conclusions-limitations-and-future-work)
-9. [Skills demonstrated](#11-skills-demonstrated)
+3. [Case study and input data](#4-case-study-and-input-data)
+4. [Step 1 – Modelling the existing AC microgrid](#4-step-1--modelling-the-existing-ac-microgrid)
+5. [Step 2 – Designing the proposed DC microgrid](#5-step-2--designing-the-proposed-dc-microgrid)
+   - [5.1 Architecture](#61-architecture) · [5.2 Component selection](#62-component-selection) · [5.3 Sizing](#63-sizing-the-system) · [5.4 Simulink model](#64-simulink-model-of-the-dc-microgrid-chapel-zone)
+   - [5.5 Control strategies (primary / secondary / supervisory)](#65-control-strategies)
+6. [Results and discussion](#6-results-and-discussion)
+7. [Conclusions, limitations and future work](#7-conclusions-limitations-and-future-work)
+8. [Skills demonstrated](#8-skills-demonstrated)
 
 ---
 
@@ -57,29 +56,17 @@ The project supports SDG 7 (Affordable and Clean Energy), SDG 9 (Industry, Innov
 
 **Scope:** performance is judged on **voltage stability** and **fault-condition resilience**. Cost/economic analysis was deliberately out of scope.
 
-## 3. Background and literature gap
-
-*(Thesis Chapter 2)*
-
-- **AC vs DC microgrids** – AC is compatible with existing loads and transformers but brings synchronisation, reactive power and harmonics; DC suits PV, batteries, LED lighting, data centres and EV charging but lacks protection standards.
-- **Key DC-microgrid components reviewed:** mono-/poly-crystalline and thin-film PV panels; Li-ion vs lead-acid vs flow batteries; buck, boost and **bidirectional buck-boost** converters; MPPT charge controllers.
-- **MPPT choice – Incremental Conductance over Perturb & Observe** (Table 2.1): it decides from the change in conductance rather than power, copes with fast irradiance changes, and oscillates less around the maximum power point.
-
-**Gap addressed.** Previous studies on this campus (HOMER-based hybrid studies) still depended on diesel/gas generation and **did not simulate fault conditions**. Other DC-microgrid papers were off-grid only, ignored faults, or were simulation-only. This project combines a **grid-backed, solar-first DC design**, **fault simulation**, a **campus-specific case study** and a **hardware prototype**.
-
 ## 4. Case study and input data
 
-*(Thesis Section 3.3)*
-
-**Site:** Covenant University, Ota, Ogun State (6.6712° N, 3.1576° E) – 10 hostels, 4 colleges, library, chapel, etc.; total peak demand recorded at the substations: **3 165.5 kW** across 7 powerhouses.
+**Site:** Covenant University, Ota, Ogun State (6.6712° N, 3.1576° E) – 10 hostels, 4 colleges, library, chapel, etc.; total peak demand recorded at the substations: 3 165.5 kW across 7 powerhouses.
 
 ### Solar resource
-NASA POWER data averaged over 15 years: annual clearness index **0.46**, mean daily radiation **4.60 kWh/m²/day**.
+NASA POWER data averaged over 15 years: annual clearness index 0.46, mean daily radiation 4.60 kWh/m²/day.
 
 <p align="center"><img src="images/fig_3_2_monthly_ghi_clearness_index.png" width="560"><br><em>Fig. 3.2 – Monthly GHI and clearness index</em></p>
 
 ### Wind resource – rejected
-Annual mean wind speed is only **3.0 m/s** at 10 m (below the ~3.5 m/s cut-in of typical turbines for most months), so **wind was excluded** and the design is solar-centred.
+Annual mean wind speed is only 3.0 m/s at 10 m (below the ~3.5 m/s cut-in of typical turbines for most months), so **wind was excluded** and the design is solar-centred.
 
 <p align="center"><img src="images/fig_3_3_monthly_wind_speed.png" width="520"><br><em>Fig. 3.3 – Average monthly wind speed</em></p>
 
@@ -417,20 +404,7 @@ The prototype validates the **concept and feasibility** (solar → controller �
 
 **Recommendations / future work:** cost-benefit study and phased deployment; rooftop bifacial PV; N+1 redundancy for batteries and inverters; **smart EMS with AI load prediction and fault anticipation**; improved fault-ride-through control; adding other sources (biomass, fuel cells).
 
-## 10. Repository structure and how to use it
 
-```
-.
-├── README.md                  <- this file
-├── images/                    <- all figures used above (named by thesis figure number)
-├── matlab/
-│   ├── README.md
-│   ├── mppt_incremental_conductance.m   (Appendix A)
-│   ├── SOC_Controlled_Duty.m            (Appendix B)
-│   ├── central_control.m                (Appendix C)
-│   ├── plot_ac_grid_results.m           (Appendix D – AC)
-│   ├── plot_dc_grid_results.m           (Appendix D – DC)
-│   └── sizing_calculations.m            (Eq. 3.1–3.11)
 ```
 
 **Using the code:** `sizing_calculations.m` is standalone: run it in MATLAB to print the component sizes. The three controller files (`mppt_incremental_conductance.m`, `SOC_Controlled_Duty.m`, `central_control.m`) are the contents of the Simulink MATLAB Function blocks described in Section 6.5, and the `plot_*` scripts reproduce the voltage plots from a simulation output variable `out`. The Simulink models themselves are not included in this repository.
@@ -439,8 +413,3 @@ The prototype validates the **concept and feasibility** (solar → controller �
 
 Power-system modelling (transformers, PI-section lines, RLC loads, fault analysis) · power electronics (boost, bidirectional buck-boost, rectifier, three-phase inverter, sine-PWM) · control (incremental-conductance MPPT, PI loops, SOC-based BMS, rule-based energy management) · renewable-energy system sizing · MATLAB/Simulink/Simscape · data analysis (NASA POWER solar/wind data, meter statistics) · technical writing.
 
-## Citation
-
-> A. D. Adebowale, "Comparative Modelling and Analysis of Covenant University's AC and Proposed DC Microgrids Using MATLAB/Simulink," B.Eng. project report, Dept. of Electrical & Information Engineering, Covenant University, Ota, Nigeria, June 2025. Supervisor: Prof. A. F. Agbetuyi.
-
-*Literature figures (typical AC/DC microgrids, panel structures, converter circuits, satellite map, adapted flowchart) and the Canaanland single-line diagram from the thesis are intentionally not reproduced here; see the full report for those.*
