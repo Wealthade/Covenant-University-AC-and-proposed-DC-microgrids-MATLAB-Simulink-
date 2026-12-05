@@ -80,33 +80,15 @@ Peak load per powerhouse (kW): CST ≈ 1100, Hostel ≈ 800, Library ≈ 500, Ch
 
 ## 4. Step 1 – Modelling the existing AC microgrid
 
-*(Thesis Section 3.5)* Built with Simscape Electrical / Specialized Power Systems, discrete solver, time step 0.0001 s.
-
-Network chain: 6 MW, 11 kV gas-turbine source → 7.5 MVA 11/33 kV step-up transformer → 33 kV PI-section line → three-phase breakers → 33 kV/415 V step-down transformers → RLC load per powerhouse. Feeder cable lengths and R/L/C parameters came from substation documents (Tables 3.6–3.7). RMS measurement blocks feed a bus creator and scopes.
+Network chain: 6 MW, 11 kV gas-turbine source → 7.5 MVA 11/33 kV step-up transformer → 33 kV PI-section line → three-phase breakers → 33 kV/415 V step-down transformers → RLC load per powerhouse. Feeder cable lengths and R/L/C parameters came from substation documents. RMS measurement blocks feed a bus creator and scopes.
 
 <p align="center"><img src="images/fig_3_7_generation_transmission_model.png" width="700"><br><em>Fig. 3.7 – Generation and transmission model</em></p>
-
-### Block parameters used (as entered in Simulink)
-
-| Block | Key settings | Figure |
-|---|---|---|
-| Gas turbine (three-phase source) | 11 kV, 50 Hz, 6 MVA short-circuit level, X/R = 10 | [3.8](images/fig_3_8_gas_turbine_block.png) |
-| Step-up transformer | 7.5 MVA, 11 kV / 33 kV | [3.9](images/fig_3_9_stepup_transformer_block.png) |
-| 33 kV line (PI section) | R₁ = 0.115, R₀ = 0.580 Ω/km; L₁ = 1.05, L₀ = 2.60 mH/km | [3.10](images/fig_3_10_transmission_line_block.png) |
-| Circuit breaker | initially closed, Ron = 0.0001 Ω | [3.11](images/fig_3_11_circuit_breaker_block.png) |
-| Step-down transformer | 500 kVA, 33 kV / 415 V | [3.12](images/fig_3_12_stepdown_transformer_block.png) |
-| RLC load (Sports Complex) | 415 V, 50 Hz, P = 120 kW | [3.13](images/fig_3_13_rlc_load_block.png) |
-| SLG fault | phase A–ground, on at 2 s, off at 2.2 s | [3.14](images/fig_3_14_slg_fault_block.png) |
-| Three-phase fault | A–B–C, on at 2 s, off at 2.2 s | [3.15](images/fig_3_15_three_phase_fault_block.png) |
-
 <p align="center"><img src="images/fig_3_16_ac_microgrid_simulink.png" width="780"><br><em>Fig. 3.16 – Covenant University AC microgrid in Simulink</em></p>
 <p align="center"><img src="images/fig_3_17_ac_microgrid_fault_scenarios.png" width="780"><br><em>Fig. 3.17 – The same model with fault blocks for the transient scenarios</em></p>
 
-Two powerhouses were monitored – the Sports Complex (shortest feeder, 0.284 km, 120 kW) and the Chapel (0.117 km feeder, 380 kW) – both at peak load for 5 s.
+Two powerhouses were monitored – the Sports Complex and the Chapel with both at peak load for 5 s.
 
 ## 5. Step 2 – Designing the proposed DC microgrid
-
-*(Thesis Section 3.6)*
 
 ### 5.1 Architecture
 
