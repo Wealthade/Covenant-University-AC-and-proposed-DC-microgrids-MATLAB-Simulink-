@@ -1,30 +1,20 @@
 # Comparative Modelling and Analysis of Covenant University's AC and Proposed DC Microgrids using MATLAB/Simulink
 
-![MATLAB](https://img.shields.io/badge/MATLAB-Simulink-orange)
-![Simscape](https://img.shields.io/badge/Simscape-Electrical-blue)
-![Topic](https://img.shields.io/badge/topic-DC%20microgrid%20%7C%20solar%20PV%20%7C%20BESS-green)
-
-> **B.Eng. final-year project** – Electrical & Electronics Engineering, Covenant University, Ota, Nigeria (June 2025)
-> **Author:** Adesola Deborah Adebowale  |  **Supervisor:** Prof. Ayoade F. Agbetuyi
-
-The project models the **existing AC power network of Covenant University**, then designs, sizes and simulates a **solar-PV + battery, 600 V DC microgrid** (with utility-grid backup) for the same campus, and compares the two under **normal operation and fault conditions**. A small 12 V hardware prototype demonstrates the DC-microgrid concept.
+The project models the existing AC power network of Covenant University, then designs, sizes and simulates a solar-PV + battery, 600 V DC microgrid with utility-grid support for the same campus, and compares the two under normal operation and fault conditions. 
 
 ---
 
-## At a glance
+## Summary
 
 | | AC microgrid (existing) | DC microgrid (proposed) |
 |---|---|---|
 | Steady-state voltage, Sports Complex | 404.36 V | 413.05 V |
 | Steady-state voltage, Chapel | 402.85 V | 411.21 V |
-| Deviation from 415 V nominal | ≈ −2.6 % to −2.9 %\* | −0.48 % to −0.91 % |
 | Single-line-to-ground fault (phase A) | sag to ≈ 350 V, ≈ 0.3 s recovery, overshoot | sag to < 250 V, < 0.3 s recovery, no overshoot |
-| Three-phase fault | collapse to ≈ 0 V, ≈ 0.4 s recovery with overshoot | collapse to ≈ 0 V, 0.2–0.3 s recovery, practically no overshoot |
-| Renewable integration | none in the model (gas turbine source) | PV + Li-ion storage + grid backup |
+| Three-phase fault | collapse to ≈ 0 V, ≈ 0.4 s recovery with overshoot | collapse to ≈ 0 V, 0.2–0.3 s recovery, no overshoot |
+| Renewable integration | none uses a gas turbine source | PV + Li-ion storage + grid backup |
 
-\*The thesis table lists −2.46 % to −2.96 %; recomputing from the measured voltages gives −2.56 % and −2.93 %.
-
-**Take-away:** the DC design regulates voltage more tightly and recovers faster and cleaner after faults, but its inverter-fed output sags *deeper* during an unbalanced (SLG) fault – an honest trade-off discussed in [Results](#7-results-and-discussion).
+**Take-away:** the DC design regulates voltage a bit better and recovers faster and cleaner after faults, but its inverter-fed output sags more during an unbalanced (SLG) fault.
 
 ---
 
@@ -39,23 +29,18 @@ The project models the **existing AC power network of Covenant University**, the
    - [6.1 Architecture](#61-architecture) · [6.2 Component selection](#62-component-selection) · [6.3 Sizing](#63-sizing-the-system) · [6.4 Simulink model](#64-simulink-model-of-the-dc-microgrid-chapel-zone)
    - [6.5 **Control strategies (primary / secondary / supervisory)**](#65-control-strategies)
 7. [Results and discussion](#7-results-and-discussion)
-8. [Step 3 – Hardware prototype](#8-step-3--hardware-prototype)
-9. [Conclusions, limitations and future work](#9-conclusions-limitations-and-future-work)
-10. [Repository structure and how to use it](#10-repository-structure-and-how-to-use-it)
-11. [Skills demonstrated](#11-skills-demonstrated)
+8. [Conclusions, limitations and future work](#9-conclusions-limitations-and-future-work)
+9. [Skills demonstrated](#11-skills-demonstrated)
 
 ---
 
 ## 1. Motivation and problem statement
 
-*(Thesis Chapter 1)*
+- Covenant University relies on a 6 MW gas turbine and about 18 diesel generators, which means high fuel cost and emissions
+- Nigeria has a large solar resource (≈ 5.5 kWh/m²/day nationally; 4.60 kWh/m²/day measured for the campus site), but grid supply is unreliable and transmission losses are high.
+- DC systems remove reactive-power losses, need no frequency synchronisation and connect PV and batteries with fewer conversion stages.
 
-- Covenant University relies on a **6 MW gas turbine and ~18 diesel generators**, which means high fuel cost, emissions and synchronisation problems between dissimilar generators.
-- The AC infrastructure suffers from distribution losses, reactive-power effects and **difficulty integrating solar PV**.
-- Nigeria has a large solar resource (≈ 5.5 kWh/m²/day nationally; **4.60 kWh/m²/day** measured for the campus site), but grid supply is unreliable and transmission losses are high.
-- DC systems remove reactive-power losses, need no frequency synchronisation and connect PV and batteries (both natively DC) with fewer conversion stages.
-
-The project supports **SDG 7 (Affordable and Clean Energy)** and **SDG 13 (Climate Action)**.
+The project supports SDG 7 (Affordable and Clean Energy), SDG 9 (Industry, Innovation and Infrastructure), and SDG 13 (Climate Action).
 
 ## 2. Aim, objectives and methodology
 
@@ -65,9 +50,8 @@ The project supports **SDG 7 (Affordable and Clean Energy)** and **SDG 13 (Clima
 |---|---|---|
 | i | Model the existing AC grid | Collected layout, feeder, cable and load data; built the network in Simulink/Simscape Electrical |
 | ii | Analyse the AC grid | Voltage stability + SLG and three-phase fault simulations |
-| iii | Design a DC grid with renewables | Analytical sizing + Simulink model (PV, boost converter, BESS, grid backup, inverter) |
+| iii | Design a DC grid with renewables | Analytical sizing + Simulink model (PV, converters, BESS, grid backup) |
 | iv | Compare AC and DC | Same test scenarios and metrics on both grids |
-| v | Build a small prototype | 12 V solar + battery + inverter demonstrator |
 
 <p align="center"><img src="images/fig_1_1_methodology_flowchart.png" width="260" alt="Methodology flowchart"><br><em>Fig. 1.1 – Methodology flowchart</em></p>
 
@@ -453,7 +437,7 @@ The prototype validates the **concept and feasibility** (solar → controller �
 
 ## 11. Skills demonstrated
 
-Power-system modelling (transformers, PI-section lines, RLC loads, fault analysis) · power electronics (boost, bidirectional buck-boost, rectifier, three-phase inverter, sine-PWM) · control (incremental-conductance MPPT, PI loops, SOC-based BMS, rule-based energy management) · renewable-energy system sizing · MATLAB/Simulink/Simscape · data analysis (NASA POWER solar/wind data, meter statistics) · hardware prototyping · technical writing.
+Power-system modelling (transformers, PI-section lines, RLC loads, fault analysis) · power electronics (boost, bidirectional buck-boost, rectifier, three-phase inverter, sine-PWM) · control (incremental-conductance MPPT, PI loops, SOC-based BMS, rule-based energy management) · renewable-energy system sizing · MATLAB/Simulink/Simscape · data analysis (NASA POWER solar/wind data, meter statistics) · technical writing.
 
 ## Citation
 
