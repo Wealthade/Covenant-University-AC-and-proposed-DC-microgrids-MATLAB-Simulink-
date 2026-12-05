@@ -301,7 +301,7 @@ The DC microgrid wins on steady-state regulation, recovery speed and damping, an
 
 An AC baseline built from real campus data; a fully sized and simulated DC microgrid with PV, MPPT, Li-ion storage, bidirectional converters, grid backup, zoning and a central PV > Battery > Grid controller; and a quantitative AC-vs-DC comparison.
 
-Limitations (stated in the thesis):
+Limitations:
 - Results are simulation-based
 - Only two zones (Chapel, Sports Complex) were simulated; the 24-hour day is compressed into 24s
 - No economic analysis.
