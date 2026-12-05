@@ -58,22 +58,20 @@ Scope: performance is judged on voltage stability and fault-condition resilience
 
 ## 3. Case study and input data
 
-*(Thesis Section 3.3)*
-
-Site: Covenant University, Ota, Ogun State (6.6712° N, 3.1576° E) – 10 hostels, 4 colleges, library, chapel, etc.; total peak demand recorded at the substations: 3 165.5 kW across 7 powerhouses.
+Site: Covenant University, Ota, Ogun State (6.6712° N, 3.1576° E) – 10 hostels, 4 colleges, library, chapel, etc.; total peak demand recorded at the substations: 3165.5 kW across 7 powerhouses.
 
 ### Solar resource
 NASA POWER data averaged over 15 years: annual clearness index 0.46, mean daily radiation 4.60 kWh/m²/day.
 
 <p align="center"><img src="images/fig_3_2_monthly_ghi_clearness_index.png" width="560"><br><em>Fig. 3.2 – Monthly GHI and clearness index</em></p>
 
-### Wind resource – rejected
+### Wind resource (not feasible)
 Annual mean wind speed is only 3.0 m/s at 10 m (below the ~3.5 m/s cut-in of typical turbines for most months), so wind was excluded and the design is solar-centred.
 
 <p align="center"><img src="images/fig_3_3_monthly_wind_speed.png" width="520"><br><em>Fig. 3.3 – Average monthly wind speed</em></p>
 
 ### Load profile
-Peak load per powerhouse (kW): CST ≈ 1 100, Hostel ≈ 800, Library ≈ 500, Chapel 380, plus Sports Complex (120), PG School and New Estate. Meter data gave an annual consumption of 7 787.88 MWh (highest in September, lowest in December during the semester break).
+Peak load per powerhouse (kW): CST ≈ 1100, Hostel ≈ 800, Library ≈ 500, Chapel 380, plus Sports Complex 120, PG School and New Estate. Meter data gave an annual consumption of 7787.88 MWh (highest in September, lowest in December during the semester break).
 
 <p align="center">
 <img src="images/fig_3_4_load_by_powerhouse.png" width="48%">
