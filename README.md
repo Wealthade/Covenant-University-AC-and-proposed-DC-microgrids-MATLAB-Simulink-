@@ -121,7 +121,7 @@ Why 600 V? For a 415 V three-phase AC interface the bus must exceed the peak lin
 
 ### 5.3 Sizing the system
 
-Campus-wide analytical sizing (Eq. 3.2–3.11). Reproduce with [`matlab/sizing_calculations.m`](matlab/sizing_calculations.m).
+Campus-wide analytical sizing 
 
 Daily load = 7 787.88 MWh / 365 = 21.34 MWh/day.
 
@@ -165,8 +165,6 @@ Because the PV array peaks near 479 V and the bus is 600 V, a boost converter is
 <img src="images/fig_3_25_pv_power.png" width="32%"><br>
 <em>Fig. 3.23 – V_PV (≈ 478 V peak) · Fig. 3.24 – I_PV (≈ 690 A peak) · Fig. 3.25 – P_PV (≈ 330 kW peak)</em></p>
 
-> Key insight: at 800 W/m² the array tops out around 330 kW, below the Chapel's 380 kW peak, so PV alone cannot carry the load – hence the battery and grid backup.
-
 #### B. PV converter and MPPT control
 <p align="center"><img src="images/fig_3_27_pv_boost_converter_model.png" width="700"><br><em>Fig. 3.27 – PV array and DC-DC boost converter (sets up the DC bus)</em></p>
 <p align="center"><img src="images/fig_3_28_pv_control_block.png" width="700"><br><em>Fig. 3.28 – PV control block</em></p>
@@ -193,7 +191,7 @@ The 415 V utility supply is rectified by a thyristor full-bridge (≈ 569 V DC),
 <p align="center"><img src="images/fig_3_37_rectified_vs_boosted_voltage.png" width="520"><br><em>Fig. 3.37 – Rectified (≈ 569 V) vs boosted (600 V) grid voltage</em></p>
 
 #### E. Central control logic and the DC bus
-A MATLAB Function block monitors bus voltage and battery SOC and enables the battery or the grid backup (details in [5.5](#55-control-strategies)). The bus holds ≈ 600 V after the start-up transient.
+A MATLAB Function block monitors bus voltage and battery SOC and enables the battery or the grid backup. The bus holds ≈ 600 V after the start-up transient.
 
 <p align="center">
 <img src="images/fig_3_38_central_control_model.png" width="60%"><br>
@@ -214,77 +212,25 @@ A three-phase voltage-source inverter (six IGBTs in a bridge) converts 600 V DC 
 
 ### 5.5 Control strategies
 
-The thesis describes the controllers individually. Organised in the usual hierarchical microgrid-control vocabulary, the design has the layers below. *(The primary/secondary labels are an interpretation of the implemented controllers, not wording taken from the thesis.)*
+The hierarchical microgrid-control
 
 | Level | What it does | Implemented as | Code / figure |
 |---|---|---|---|
-| Primary (local, fast) – PV converter | Extracts max power from the PV array (Incremental Conductance MPPT) and regulates the PV voltage | MATLAB Function → voltage reference → PI controller → PWM → IGBT of boost converter (10 kHz) | [`mppt_incremental_conductance.m`](matlab/mppt_incremental_conductance.m) · Fig. 3.26/3.28 |
+| Primary (local, fast) – PV converter | Extracts max power from the PV array (Incremental Conductance MPPT) and regulates the PV voltage | MATLAB Function → voltage reference → PI controller → PWM → IGBT of boost converter | [`mppt_incremental_conductance.m`](matlab/mppt_incremental_conductance.m) · Fig. 3.26/3.28 |
 | Primary – battery converter | Charges/discharges the BESS through the bidirectional DC-DC converter | Two PWM generators → duty signals `S_P` / `S_N` | Fig. 3.31 |
 | Primary – grid-backup converter | Lifts the rectified ≈ 569 V to the 600 V bus | Closed-loop boost converter with PWM | Fig. 3.35/3.36 |
 | Primary – inverter | Produces 415 V / 50 Hz AC from the bus | Sine-triangle PWM + LC filter | Fig. 3.40–3.42 |
 | Secondary (local protection/supervision) – BMS | Keeps the battery in a safe SOC window: no charging above 95 %, no discharging below 20 %; only acts when enabled by central control | MATLAB Function | [`SOC_Controlled_Duty.m`](matlab/SOC_Controlled_Duty.m) · Fig. 3.32 |
 | Central / energy-management layer | Chooses the power source by priority PV > Battery > Grid from bus voltage and SOC | MATLAB Function enabling battery and grid-backup breaker | [`central_control.m`](matlab/central_control.m) · Fig. 3.38 |
-| Tertiary / advanced EMS | AI-based load prediction, fault anticipation, priority dispatch | Not implemented – listed as future work | Thesis §5.3 |
-
-#### Incremental-conductance MPPT (primary control)
-
-At the maximum power point dP/dV = 0, which is equivalent to dI/dV = −I/V. The algorithm compares the measured incremental conductance with the instantaneous conductance every step:
-
-```mermaid
-flowchart TD
-  A[Read V_pv, I_pv] --> B{I_pv < 0.01 A?}
-  B -- yes night --> C[V_ref = 0, reset state]
-  B -- no --> D[dI/dV from last sample]
-  D --> E{dI/dV = -I/V ?}
-  E -- yes --> F[Hold V_ref: at MPP]
-  E -- "dI/dV > -I/V" --> G[V_ref + 0.5 V: left of MPP]
-  E -- "dI/dV < -I/V" --> H[V_ref - 0.5 V: right of MPP]
-  F --> I[Clamp 0 to 600 V]
-  G --> I
-  H --> I
-  I --> J[PI controller -> PWM -> boost IGBT]
-```
-
-Design details from the code: step size 0.5 V, tolerance 1e-3, reference clamped to 0–600 V, and a guard for the near-zero `ΔV` case. The thesis flowchart (Fig. 3.26, adapted from literature) expresses the same decision as a duty-cycle increase/decrease; the implemented code works on a voltage reference that the PI loop then tracks.
-
-#### Central energy-management logic (supervisory)
-
-| Condition | Battery enabled | Grid backup enabled | Meaning |
-|---|---|---|---|
-| V_bus ≥ 600 V | 0 | 0 | PV is sufficient |
-| V_bus < 600 V and SOC > 20 % | 1 | 0 | Battery supports the bus |
-| V_bus < 600 V and SOC ≤ 20 % | 0 | 1 | Battery depleted → grid takes over (`V_low = 590 V` is the threshold named in the code) |
-
-```mermaid
-flowchart TD
-  S[Measure V_bus and SOC] --> Q1{V_bus >= 600 V?}
-  Q1 -- yes --> PV[PV only: battery off, grid off]
-  Q1 -- no --> Q2{SOC > 20 %?}
-  Q2 -- yes --> BAT[Battery on, grid off]
-  Q2 -- no --> GR[Battery off, grid on]
-```
-
-Effect: solar first, battery second, grid last, which minimises grid dependence and electricity cost.
-
-#### Battery management (secondary)
-
-```matlab
-if ~enable_Battery            -> both duties = 0
-if duty_battery > 0 && SOC < 95   -> charge  = duty_battery
-if duty_battery < 0 && SOC > 20   -> discharge = |duty_battery|
-```
-
-Full code: [`matlab/`](matlab/).
-
-Using the code: `sizing_calculations.m` is standalone: run it in MATLAB to print the component sizes. The three controller files (`mppt_incremental_conductance.m`, `SOC_Controlled_Duty.m`, `central_control.m`) are the contents of the Simulink MATLAB Function blocks described in Section 5.5, and the `plot_*` scripts reproduce the voltage plots from a simulation output variable `out`. The Simulink models themselves are not included in this repository.
+| Tertiary / advanced EMS | AI-based load prediction, fault anticipation, priority dispatch | Not implemented – listed as future work |  |
 
 ## 6. Results and discussion
 
-*(Thesis Chapter 4)* Both grids were tested at peak load for 5 s, at the Sports Complex and Chapel. Faults were applied at t = 2.0 s and cleared at t = 2.2 s. Post-processing scripts: [`plot_ac_grid_results.m`](matlab/plot_ac_grid_results.m) and [`plot_dc_grid_results.m`](matlab/plot_dc_grid_results.m).
+Both grids were tested at peak load for 5 s, at the Sports Complex and Chapel. Faults were applied at t = 2.0 s and cleared at t = 2.2 s. [`plot_ac_grid_results.m`](matlab/plot_ac_grid_results.m) and [`plot_dc_grid_results.m`](matlab/plot_dc_grid_results.m).
 
 ### 6.1 Steady state
 
-AC grid – after a start-up transient: 404.36 V (Sports Complex), 402.85 V (Chapel); within ±3 % of 415 V, symmetric 120° phases. The drop is due to feeder impedance at maximum load.
+AC grid – after a start-up transient: 404.36 V (Sports Complex), 402.85 V (Chapel); within ±3 % of 415 V.
 
 <p align="center">
 <img src="images/fig_4_1a_ac_steady_sports_waveform.png" width="48%">
@@ -292,7 +238,7 @@ AC grid – after a start-up transient: 404.36 V (Sports Complex), 402.85 V (Cha
 <img src="images/fig_4_1c_ac_steady_rms.png" width="60%"><br>
 <em>Fig. 4.1 – AC steady-state voltages (top: Sports Complex and Chapel waveforms; bottom: RMS magnitude)</em></p>
 
-DC grid (voltage after the inverter) – 413.05 V (Sports Complex), 411.21 V (Chapel): within ±1 % of nominal with minimal start-up transient. The small deviation is attributed to the output filter and inverter regulation tolerance.
+DC grid (voltage after the inverter) – 413.05 V (Sports Complex), 411.21 V (Chapel): within ±1 % of nominal with minimal start-up transient. 
 
 <p align="center">
 <img src="images/fig_4_4a_dc_steady_chapel_waveform.png" width="48%">
@@ -303,7 +249,7 @@ DC grid (voltage after the inverter) – 413.05 V (Sports Complex), 411.21 V (Ch
 ### 6.2 Single-line-to-ground fault (phase A)
 
 - AC: phase-A voltage dips to ≈ 390 V (Sports Complex) and ≈ 350 V (Chapel); recovery in ≈ 0.3 s, minor damped oscillations.
-- DC: phase-A voltage falls below 250 V at both zones with high-frequency ripple typical of inverter-fed systems; recovery in just under 0.3 s with no overshoot.
+- DC: phase-A voltage falls below 250 V at both zones; recovery in under 0.3 s with no overshoot.
 
 <p align="center">
 <img src="images/fig_4_2c_ac_slg_magnitude.png" width="48%">
@@ -322,7 +268,7 @@ DC grid (voltage after the inverter) – 413.05 V (Sports Complex), 411.21 V (Ch
 ### 6.3 Three-phase fault (A-B-C)
 
 - AC: voltage collapses to ≈ 0 V; after clearing, a sharp overshoot is followed by settling to ≈ 404 V / 403 V in 0.3–0.4 s.
-- DC: voltage also collapses to ≈ 0 V; it returns to ≈ 411–413 V in 0.2–0.3 s with practically no overshoot.
+- DC: voltage also collapses to ≈ 0 V; it returns to ≈ 411–413 V in 0.2–0.3 s with no overshoot.
 
 <p align="center">
 <img src="images/fig_4_3c_ac_3ph_magnitude.png" width="48%">
@@ -337,34 +283,31 @@ DC grid (voltage after the inverter) – 413.05 V (Sports Complex), 411.21 V (Ch
 <img src="images/fig_4_6b_dc_3ph_waveform_2.png" width="48%"></p>
 </details>
 
-### 6.4 Comparison (Table 4.1)
+### 6.4 Comparison
 
 | Metric | AC microgrid | DC microgrid |
 |---|---|---|
 | Steady-state voltage – Sports Complex | 404.36 V | 413.05 V |
 | Steady-state voltage – Chapel | 402.85 V | 411.21 V |
-| Deviation from 415 V | ≈ −2.6 % to −2.9 % | −0.48 % to −0.91 % |
 | SLG fault depth | ≈ 350 V | < 250 V (worse) |
 | SLG recovery | ≈ 0.3 s, overshoot | < 0.3 s, no overshoot |
-| Three-phase recovery | ≈ 0.4 s, overshoot | 0.2–0.3 s, practically no overshoot |
+| Three-phase recovery | ≈ 0.4 s, overshoot | 0.2–0.3 s, no overshoot |
 | Zoning / modularity | not implemented | zone-by-zone, independent |
-| Voltage regulation mechanism | reactive-power compensation | inverter PWM + PI control |
 | Renewable integration | none | PV + battery + grid backup |
 
-Reading the results fairly: the DC microgrid wins on steady-state regulation, recovery speed and damping, and it is the only design with renewable integration and zoning. It is worse on fault depth (deeper SLG sag), which the thesis attributes to limited fault-ride-through control in the inverter and proposes to improve with deeper control levels. The DC bus also acts through an inverter, so fault current is limited by the converter rather than a stiff source.
+The DC microgrid wins on steady-state regulation, recovery speed and damping, and it is the only design with renewable integration and zoning. It is worse on fault depth (deeper SLG sag), to be improved with deeper control levels.
 
 ## 7. Conclusions, limitations and future work
 
-Achievements: an AC baseline built from real campus data; a fully sized and simulated DC microgrid with PV, MPPT, Li-ion storage, bidirectional converters, grid backup, zoning and a central PV > Battery > Grid controller; and a quantitative AC-vs-DC comparison.
+An AC baseline built from real campus data; a fully sized and simulated DC microgrid with PV, MPPT, Li-ion storage, bidirectional converters, grid backup, zoning and a central PV > Battery > Grid controller; and a quantitative AC-vs-DC comparison.
 
 Limitations (stated in the thesis):
-- Results are simulation-based; no real-world PV behaviour under fluctuating conditions.
-- Only two zones (Chapel, Sports Complex) were simulated; the 24-hour day is compressed into 24 s with an assumed irradiance/temperature profile.
-- No economic analysis; campus-wide sizing (≈ 14 000 panels, 89 MWh storage, ≈ 2.9 ha) is analytical, not simulated.
-- The DC grid's SLG fault sag is deeper than the AC grid's.
+- Results are simulation-based
+- Only two zones (Chapel, Sports Complex) were simulated; the 24-hour day is compressed into 24s
+- No economic analysis.
 
-Recommendations / future work: cost-benefit study and phased deployment; rooftop bifacial PV; N+1 redundancy for batteries and inverters; smart EMS with AI load prediction and fault anticipation; improved fault-ride-through control; adding other sources (biomass, fuel cells).
+Recommendations / future work: cost-benefit study and phased deployment; smart EMS with AI load prediction and fault anticipation; improved control; adding other sources (biomass, fuel cells, etc.).
 
 ## 8. Skills demonstrated
 
-Power-system modelling (transformers, PI-section lines, RLC loads, fault analysis) · power electronics (boost, bidirectional buck-boost, rectifier, three-phase inverter, sine-PWM) · control (incremental-conductance MPPT, PI loops, SOC-based BMS, rule-based energy management) · renewable-energy system sizing · MATLAB/Simulink/Simscape · data analysis (NASA POWER solar/wind data, meter statistics) · technical writing.
+Power-system modelling (transformers, PI-section lines, RLC loads, fault analysis) · power electronics (boost, bidirectional buck-boost, rectifier, three-phase inverter) · control (incremental-conductance MPPT, PI loops, SOC-based BMS, rule-based energy management) · renewable-energy system sizing · MATLAB/Simulink/Simscape · data analysis (NASA POWER solar/wind data, meter statistics) · technical writing.
