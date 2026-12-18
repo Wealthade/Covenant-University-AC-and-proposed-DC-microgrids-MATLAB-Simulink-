@@ -1,9 +1,9 @@
-% =========================================================================
+
 % INCREMENTAL CONDUCTANCE MPPT  (Appendix A of the thesis)
 % Used inside the "MPPT CONTROLLER" MATLAB Function block of the PV control
 % subsystem (Fig. 3.28).  Output V_ref is the PV voltage reference that is
 % fed to a PI controller -> PWM generator -> IGBT gate of the boost converter.
-% =========================================================================
+
 function V_ref = mppt_incremental_conductance(V_pv, I_pv)
   persistent V_prev I_prev V_ref_prev first_run
   if isempty(first_run)
