@@ -1,11 +1,11 @@
-% =========================================================================
+
 % POST-PROCESSING OF THE AC GRID SIMULATION (Appendix D, "AC GRID")
 % Run after the Simulink AC model; expects the simulation output `out`
 % with the logged signal  out.voltage_at_PH  (columns 1:3 = Sports Complex
 % phases A-B-C, columns 4:6 = Chapel powerhouse).  Solver step: 1e-4 s.
 % Run the script once per scenario (steady state / SLG fault / 3-phase fault)
 % and edit the figure titles accordingly.
-% =========================================================================
+
 Ts = 1e-4;
 time = (0:size(out.voltage_at_PH,1)-1) * Ts;
 
