@@ -1,9 +1,9 @@
-% =========================================================================
+
 % POST-PROCESSING OF THE DC GRID SIMULATION (Appendix D, "DC GRID")
 % Expects the simulation output `out` with logged signals
 %   out.voltage_at_chapel, out.voltage_at_sportscomplex  (columns 1:3 = A,B,C)
 % Solver step: 10e-6 s.
-% =========================================================================
+
 Ts = 10e-6;
 time = (0:size(out.voltage_at_chapel,1)-1) * Ts;
 
