@@ -1,4 +1,4 @@
-% =========================================================================
+
 % CENTRAL GRID CONTROL ALGORITHM (Appendix C)
 % Energy-management logic enforcing the priority  PV > Battery > Grid.
 % Used in the "CENTRAL CONTROL - ENABLE LOGIC" MATLAB Function block (Fig. 3.38).
@@ -6,7 +6,7 @@
 %   SOC  : battery state of charge (%)
 %   en_batt / en_grid : enable signals for the battery converter and the
 %                       grid-backup circuit breaker
-% =========================================================================
+
 function [en_batt, en_grid] = central_control(Vbus, SOC)
   % Thresholds
   Vbus_nominal = 600;
